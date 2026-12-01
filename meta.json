@@ -9,7 +9,7 @@
       "api": "rdk:component:sensor",
       "model": "viam:maintenance:time-allowed",
       "markdown_link": "viam_maintenance_time-allowed.md",
-      "short_description": "Reports whether the current local time is within a configured start/end window. Pair with a maintenance_window to gate reconfigures by time of day."
+      "short_description": "Returns true when the current local time is within a configured start/end window."
     }
   ],
   "markdown_link": "README.md",
