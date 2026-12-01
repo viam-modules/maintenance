@@ -1,13 +1,19 @@
 {
   "$schema": "https://dl.viam.dev/module.schema.json",
-  "module_id": "brad-grigsby:maintenance",
+  "module_id": "viam:maintenance",
   "visibility": "public",
-  "url": "https://github.com/bgrigsby8/maintenance",
-  "description": "Modular sensor component: time-allowed",
-  "applications": null,
+  "url": "https://github.com/viam-modules/maintenance",
+  "description": "Sensors for gating viam-server maintenance windows.",
+  "models": [
+    {
+      "api": "rdk:component:sensor",
+      "model": "viam:maintenance:time-allowed",
+      "markdown_link": "viam_maintenance_time-allowed.md",
+      "short_description": "Reports whether the current local time is within a configured start/end window. Pair with a maintenance_window to gate reconfigures by time of day."
+    }
+  ],
   "markdown_link": "README.md",
   "entrypoint": "bin/maintenance",
-  "first_run": "",
   "build": {
     "build": "make module.tar.gz",
     "setup": "make setup",

@@ -1,7 +1,7 @@
 {
   "module_name": "maintenance",
   "visibility": "public",
-  "namespace": "brad-grigsby",
+  "namespace": "viam",
   "language": "go",
   "resource_type": "component",
   "resource_subtype": "sensor",

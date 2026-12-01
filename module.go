@@ -12,7 +12,7 @@ import (
 )
 
 var (
-	TimeAllowed      = resource.NewModel("brad-grigsby", "maintenance", "time-allowed")
+	TimeAllowed      = resource.NewModel("viam", "maintenance", "time-allowed")
 	errUnimplemented = errors.New("unimplemented")
 )
 
