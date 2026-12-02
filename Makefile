@@ -20,7 +20,7 @@ update:
 	go mod tidy
 
 test:
-	go test ./...
+	go test -v -race ./...
 
 module.tar.gz: meta.json $(MODULE_BINARY)
 ifneq ($(VIAM_TARGET_OS), windows)

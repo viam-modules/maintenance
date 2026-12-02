@@ -104,20 +104,31 @@ func (s *maintenanceTimeAllowed) Name() resource.Name {
 }
 
 func (s *maintenanceTimeAllowed) Readings(ctx context.Context, extra map[string]any) (map[string]any, error) {
-	now := time.Now()
-
-	start, err := time.Parse("15:04", s.cfg.StartTime)
+	allowed, startAt, endAt, now, err := isAllowedAt(time.Now(), s.cfg)
 	if err != nil {
-		return nil, fmt.Errorf("invalid start_time %q: %w", s.cfg.StartTime, err)
+		return nil, err
 	}
-	end, err := time.Parse("15:04", s.cfg.EndTime)
-	if err != nil {
-		return nil, fmt.Errorf("invalid end_time %q: %w", s.cfg.EndTime, err)
-	}
+	s.logger.Debugf("now=%s start=%s end=%s allowed=%v",
+		now.Format("15:04:05 MST"), startAt.Format("15:04:05 MST"), endAt.Format("15:04:05 MST"), allowed)
+	return map[string]any{"is_allowed": allowed}, nil
+}
 
+// isAllowedAt reports whether now falls inside cfg's HH:MM window, resolved in the configured
+// timezone (defaulting to now's location). Overnight ranges like 22:00-06:00 are handled by
+// treating the window as "after startToday OR before endToday". Returns the resolved now, start,
+// and end.
+func isAllowedAt(now time.Time, cfg *Config) (bool, time.Time, time.Time, time.Time, error) {
+	start, err := time.Parse("15:04", cfg.StartTime)
+	if err != nil {
+		return false, time.Time{}, time.Time{}, now, fmt.Errorf("invalid start_time %q: %w", cfg.StartTime, err)
+	}
+	end, err := time.Parse("15:04", cfg.EndTime)
+	if err != nil {
+		return false, time.Time{}, time.Time{}, now, fmt.Errorf("invalid end_time %q: %w", cfg.EndTime, err)
+	}
 	loc := now.Location()
-	if s.cfg.Timezone != "" {
-		if tz, err := time.LoadLocation(s.cfg.Timezone); err == nil {
+	if cfg.Timezone != "" {
+		if tz, err := time.LoadLocation(cfg.Timezone); err == nil {
 			loc = tz
 			now = now.In(tz)
 		}
@@ -128,16 +139,11 @@ func (s *maintenanceTimeAllowed) Readings(ctx context.Context, extra map[string]
 
 	var allowed bool
 	if !startToday.After(endToday) {
-		// Same-day range e.g. 08:00–17:00
 		allowed = !now.Before(startToday) && now.Before(endToday)
 	} else {
-		// Overnight range e.g. 22:00–06:00
 		allowed = !now.Before(startToday) || now.Before(endToday)
 	}
-
-	s.logger.Debugf("now=%s start=%s end=%s allowed=%v", now.Format("15:04:05 MST"), startToday.Format("15:04:05 MST"), endToday.Format("15:04:05 MST"), allowed)
-
-	return map[string]any{"is_allowed": allowed}, nil
+	return allowed, startToday, endToday, now, nil
 }
 
 func (s *maintenanceTimeAllowed) DoCommand(ctx context.Context, cmd map[string]any) (map[string]any, error) {

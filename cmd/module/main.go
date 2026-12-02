@@ -1,13 +1,13 @@
 package main
 
 import (
-	"maintenance"
+	sensor "go.viam.com/rdk/components/sensor"
 	"go.viam.com/rdk/module"
 	"go.viam.com/rdk/resource"
-	sensor "go.viam.com/rdk/components/sensor"
+	"maintenance"
 )
 
 func main() {
 	// ModularMain can take multiple APIModel arguments, if your module implements multiple models.
-	module.ModularMain(resource.APIModel{ sensor.API, maintenance.TimeAllowed})
+	module.ModularMain(resource.APIModel{API: sensor.API, Model: maintenance.TimeAllowed})
 }
